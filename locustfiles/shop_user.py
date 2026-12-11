@@ -1,4 +1,4 @@
-from locust import HttpUser, task, between, events, LoadTestShape
+from locust import HttpUser, task, between, events
 import random,csv
 from pathlib import Path
 
@@ -37,32 +37,6 @@ class ShopUser(HttpUser):
         with self.client.post("/cart", json={"product_id":product_id, "quantity":quantity_no}, headers={"Authorization": f"Bearer {self.token}"},catch_response=True) as response:
             if response.status_code != 201:
                 response.failure("Expected status code 201")
-
-
-# class SpikeShape(LoadTestShape):
-#     def tick(self):
-#         run_time = self.get_run_time()
-#         if run_time < 30:
-#             return (5, 5)
-#         elif run_time < 60:
-#             return (50, 50)
-#         elif run_time < 90:
-#             return (5, 5)
-#         return None
-
-
-# class StressShape(LoadTestShape):
-#     def tick(self):
-#         run_time = self.get_run_time()
-#         if run_time < 30:
-#             return (100, 10)
-#         elif run_time < 60:
-#             return (200, 10)
-#         elif run_time < 90:
-#             return (300, 10)
-#         elif run_time < 120:
-#             return (400, 10)
-#         return None
 
 
 
