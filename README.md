@@ -69,7 +69,15 @@ locust-portfolio/
 
 Pass/fail: the run exits with code 1 if p95 response time is above 500 ms or any request fails, otherwise 0. Load and spike pass on the current app. Stress is expected to exceed 500 ms, so exit 1 there is a finding, not a bug in the test.
 
-The user journey (checkout) is still to be added.
+## User journey
+
+`journey_user.py` runs one shopper flow in order: log in once, then repeat browse products -> open a product -> add it to the cart. Besides the normal per-request rows, each pass adds a `JOURNEY  browse to cart` row: the whole trip from opening the product list to the cart reply. It includes the 0.5-1 s pause between steps (`wait_time`), so it is always much larger than the three requests added together (about 1.7 s against about 0.2 s). Do not compare it with the 500 ms single-request limit.
+
+```powershell
+locust -f locustfiles/journey_user.py --headless -u 10 -r 5 -t 1m --only-summary
+```
+
+The pass/fail check in this file looks at each row on its own: p95 above 500 ms for a request, or above 3000 ms for the journey, gives exit code 1. The 3000 ms is a placeholder until there is a real requirement. The JOURNEY row is also counted in Locust's Aggregated row, so read the per-request rows for single-endpoint timings.
 
 ## Results and findings
 
