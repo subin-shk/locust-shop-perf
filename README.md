@@ -81,8 +81,33 @@ The pass/fail check in this file looks at each row on its own: p95 above 500 ms 
 
 ## Results and findings
 
-To be filled in after the baseline and repeat runs.
+### Baseline (journey under the load profile)
+
+Command, run three times in a row on the same PC with one copy of the app and nothing heavy open:
+
+```powershell
+locust -f locustfiles/journey_user.py,locustfiles/load_shape.py --headless --only-summary --csv results/baseline_1
+```
+
+The load profile is 20 users for 30 seconds. About 460-470 journeys completed per run, and no request failed in any run.
+
+| Row | Median (ms), runs 1-3 | p95 (ms), runs 1-3 | p95 spread |
+|---|---|---|---|
+| POST /cart | 64, 62, 69 | 87, 85, 110 | 25 ms |
+| GET /products | 110, 100, 110 | 150, 150, 180 | 30 ms |
+| GET /products/[id] | 48, 45, 53 | 71, 66, 89 | 23 ms |
+| POST /login (20 samples only) | 170, 170, 170 | 210, 230, 450 | 240 ms |
+| JOURNEY browse to cart | 1700, 1700, 1800 | 2100, 2100, 2100 | 0 ms |
+
+### What this shows
+
+- On an unchanged system, p95 varies by about 25-30 ms between runs on the single-request rows (runs 1 and 2 agreed within about 5 ms; run 3 was noisier for reasons not investigated). A later change smaller than that is noise. A change well above it is worth investigating, ideally after repeating the run.
+- The JOURNEY row is mostly the 0.5-1 s `wait_time` pauses, so it is stable but not sensitive to app changes. Use the request rows to catch regressions and the JOURNEY row to check the whole trip against a requirement.
+- Do not use the Aggregated row for this file: the JOURNEY entries are mixed in with fast requests and distort it.
+- Whether a number is acceptable depends on a stated requirement. The 500 ms (request) and 3000 ms (journey) limits are placeholders chosen above normal, not requirements.
 
 ## Limitations
+
+The baseline numbers come from a mock app that sleeps for a fixed random time per endpoint, so they show the test setup working and the run-to-run spread, not the performance of a real shop. Only the load profile has a baseline so far; the stress profile still has an unexplained pattern of connection failures that needs server-side evidence.
 
 Locust, the app and the browser share one machine, so very high user counts may reflect the PC's limits rather than the app's.

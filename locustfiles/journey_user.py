@@ -23,13 +23,15 @@ class Journey(SequentialTaskSet):
 
     @task
     def open_product(self):
-        self.client.get("/products/5", name="/products/[id]")
+        self.product_id = random.randint(1, 20)
+        self.client.get(f"/products/{self.product_id}", name="/products/[id]")
 
     @task
     def add_to_cart(self):
+
         self.client.post(
             "/cart",
-            json={"product_id": 5, "quantity": 1},
+            json={"product_id": self.product_id, "quantity": 1},
             headers={"Authorization": f"Bearer {self.token}"},
         )
         elapsed_ms = (time.perf_counter() - self.journey_start) * 1000
