@@ -7,13 +7,38 @@ You do not need to understand this file yet - treat it as the
 "application under test".
 """
 import itertools
+import logging
 import random
 import secrets
 import time
+from pathlib import Path
 
-from flask import Flask, jsonify, request
+from flask import Flask, g, jsonify, request
 
 app = Flask(__name__)
+
+# Server-side evidence: one line per request, with a wall-clock timestamp and how
+# long the app itself spent on it. Written to results/app_requests.log (not committed).
+LOG_FILE = Path(__file__).parent.parent / "results" / "app_requests.log"
+LOG_FILE.parent.mkdir(exist_ok=True)
+request_log = logging.getLogger("app_requests")
+request_log.setLevel(logging.INFO)
+request_log.propagate = False
+_handler = logging.FileHandler(LOG_FILE, mode="w")  # fresh file on every app start
+_handler.setFormatter(logging.Formatter("%(asctime)s.%(msecs)03d %(message)s", "%H:%M:%S"))
+request_log.addHandler(_handler)
+
+
+@app.before_request
+def start_timer():
+    g.start = time.perf_counter()
+
+
+@app.after_request
+def log_request(response):
+    ms = (time.perf_counter() - g.start) * 1000
+    request_log.info("%s %s %s %.0fms", request.method, request.path, response.status_code, ms)
+    return response
 
 PRODUCTS = [{"id": i, "name": f"Product {i}", "price": 10 + i} for i in range(1, 21)]
 CART_ITEM_IDS = itertools.count(1)  # gives 1, 2, 3 ... one new id per cart item
