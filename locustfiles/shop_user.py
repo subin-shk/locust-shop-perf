@@ -47,4 +47,7 @@ def check_thresholds(environment, **kwargs):
         environment.process_exit_code = 1
     if environment.runner.cpu_warning_emitted:
         print("WARNING: Locust CPU was overloaded - results may be unreliable!")
+    if stats.num_requests < 100:
+        print("WARNING: Less than 100 requests were made - results may be unreliable!")
+        environment.process_exit_code = 1
     

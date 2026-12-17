@@ -1,3 +1,15 @@
 @echo off
-rem Usage: run spike   or   run stress
-"D:\locust1125\.venv\Scripts\locust.exe" -f locustfiles/shop_user.py,locustfiles/%1_shape.py --headless --only-summary
+rem Usage:  run load ^| run spike ^| run stress    one Locust process (one CPU core)
+rem         run stress 4                         1 master + 4 worker processes (one core each)
+rem Windows has no --processes, so the workers are started here, each in its own minimised window.
+rem They close by themselves when the run ends.
+set LOCUST="D:\locust1125\.venv\Scripts\locust.exe"
+set FILES=locustfiles/shop_user.py,locustfiles/%1_shape.py
+
+if "%2"=="" (
+    %LOCUST% -f %FILES% --headless --only-summary
+    goto :eof
+)
+
+for /L %%i in (1,1,%2) do start "locust worker %%i" /min %LOCUST% -f %FILES% --worker
+%LOCUST% -f %FILES% --master --headless --expect-workers %2 --only-summary
