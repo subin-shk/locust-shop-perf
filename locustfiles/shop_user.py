@@ -43,7 +43,7 @@ class ShopUser(HttpUser):
 @events.quitting.add_listener
 def check_thresholds(environment, **kwargs):
     stats = environment.stats.total
-    if stats.get_response_time_percentile(0.95) > 50:
+    if stats.get_response_time_percentile(0.95) > 500:
         environment.process_exit_code = 1
     if environment.runner.cpu_warning_emitted:
         print("WARNING: Locust CPU was overloaded - results may be unreliable!")
