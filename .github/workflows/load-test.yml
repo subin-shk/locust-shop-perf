@@ -1,0 +1,33 @@
+name: Load test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Start the app
+        run: |
+          python target_app/app.py &
+          for i in $(seq 1 30); do curl -s http://127.0.0.1:5000/health && break; sleep 1; done
+
+      - name: Run the load test
+        run: locust -f locustfiles/shop_user.py,locustfiles/load_shape.py --headless --only-summary --csv results/ci --html results/ci.html
+
+      - name: Save the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: load-test-results
+          path: results/
