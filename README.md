@@ -1,4 +1,6 @@
-﻿# Locust Performance Test Suite - E-Commerce Shop
+# Locust Performance Test Suite - E-Commerce Shop
+
+[![Load test](https://github.com/subin-shk/locust-shop-perf/actions/workflows/load-test.yml/badge.svg)](https://github.com/subin-shk/locust-shop-perf/actions/workflows/load-test.yml)
 
 A performance testing project for a mock e-commerce API using Locust. It covers load, stress and spike scenarios with login, test data and pass/fail thresholds.
 
@@ -38,10 +40,19 @@ Swap `load_shape.py` for `spike_shape.py` or `stress_shape.py`. On Windows there
 .\run stress
 ```
 
+## Continuous integration
+
+Every push runs the **load profile** in GitHub Actions ([`.github/workflows/load-test.yml`](.github/workflows/load-test.yml)) on a fresh Ubuntu machine: install, start the app, wait for `/health`, then run Locust headless. The job fails when Locust exits with code 1 (p95 above 500 ms, a failed request, or fewer than 100 requests). The CSV and HTML reports are uploaded as the `load-test-results` artifact, even when the job fails.
+
+Only the load profile runs in CI. Stress is expected to exceed the threshold, so it would fail on every push.
+
+The gate was checked by lowering the threshold to 50 ms for one push: the job failed with 0 failed requests, then passed again at 500 ms.
+
 ## Project structure
 
 ```
 locust-shop-perf/
+├── .github/workflows/  # load-test.yml (CI)
 ├── locustfiles/        # shop_user.py, journey_user.py (users) + load/spike/stress _shape.py
 ├── target_app/         # Mock shop API (Flask)
 ├── data/users.csv      # Test accounts (user1-5)

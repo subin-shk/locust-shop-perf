@@ -53,9 +53,7 @@ class JourneyUser(HttpUser):
 
 @events.quitting.add_listener
 def check_thresholds(environment, **kwargs):
-    # The JOURNEY row includes the wait_time pauses between steps, so it gets
-    # a looser limit than a single request. 3000 ms is a placeholder: replace
-    # it with a stated requirement.
+    # JOURNEY includes wait_time pauses, so it gets a looser (placeholder) limit.
     for entry in environment.stats.entries.values():
         limit = 3000 if entry.method == "JOURNEY" else 500
         if entry.get_response_time_percentile(0.95) > limit:

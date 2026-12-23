@@ -1,10 +1,7 @@
 """
 Practice API used as the target of our Locust tests.
 
-It runs only on this computer (127.0.0.1), so we can send as much load
-as we like without affecting anyone else's server.
-You do not need to understand this file yet - treat it as the
-"application under test".
+It listens only on 127.0.0.1, so heavy load never reaches anyone else's server.
 """
 import itertools
 import logging
@@ -41,7 +38,7 @@ def log_request(response):
     return response
 
 PRODUCTS = [{"id": i, "name": f"Product {i}", "price": 10 + i} for i in range(1, 21)]
-CART_ITEM_IDS = itertools.count(1)  # gives 1, 2, 3 ... one new id per cart item
+CART_ITEM_IDS = itertools.count(1)
 
 # Test accounts: user1 ... user5, all with the password "pass123".
 USERS = {f"user{i}": "pass123" for i in range(1, 6)}
