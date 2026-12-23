@@ -9,7 +9,7 @@ Prerequisites: Python 3.13+.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install locust==2.47.0 flask
+pip install -r requirements.txt
 ```
 
 Terminal 1 - start the app under test:
@@ -30,7 +30,7 @@ Headless, one scenario (a profile). The user file and one shape file are named t
 locust -f locustfiles/shop_user.py,locustfiles/load_shape.py --headless --only-summary
 ```
 
-Swap `load_shape.py` for `spike_shape.py` or `stress_shape.py`. On Windows there is a shortcut (edit the `locust.exe` path inside `run.cmd` first):
+Swap `load_shape.py` for `spike_shape.py` or `stress_shape.py`. On Windows there is a shortcut. It uses the project's `.venv` if there is one, otherwise `locust` from PATH:
 
 ```powershell
 .\run load
@@ -41,12 +41,14 @@ Swap `load_shape.py` for `spike_shape.py` or `stress_shape.py`. On Windows there
 ## Project structure
 
 ```
-locust-portfolio/
-├── locustfiles/        # shop_user.py (the user) + load/spike/stress _shape.py
+locust-shop-perf/
+├── locustfiles/        # shop_user.py, journey_user.py (users) + load/spike/stress _shape.py
 ├── target_app/         # Mock shop API (Flask)
 ├── data/users.csv      # Test accounts (user1-5)
 ├── tools/              # record_cpu.py (CPU during a run), summarize_run.py (app log + CPU summary)
 ├── results/            # Generated run output (not committed)
+├── requirements.txt    # Pinned Locust + Flask versions
+├── run.cmd             # Windows shortcut: .\run load | spike | stress
 └── README.md
 ```
 
